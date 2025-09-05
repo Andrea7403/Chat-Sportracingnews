@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Crea Icone PWA</title>
+</head>
+<body>
+    <canvas id="canvas192" width="192" height="192" style="border: 1px solid black;"></canvas>
+    <canvas id="canvas512" width="512" height="512" style="border: 1px solid black;"></canvas>
+    <br><br>
+    <button onclick="downloadIcons()">Scarica Icone</button>
+    
+    <script>
+        function createIcon(canvas, size) {
+            const ctx = canvas.getContext('2d');
+            
+            // Sfondo gradiente
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#FF6600');
+            gradient.addColorStop(1, '#FF3300');
+            
+            // Disegna sfondo
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, size, size);
+            
+            // Bordo bianco
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = size * 0.02;
+            ctx.strokeRect(size * 0.06, size * 0.06, size * 0.88, size * 0.88);
+            
+            // Testo SR
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `bold ${size * 0.25}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.fillText('SR', size / 2, size * 0.45);
+            
+            // Testo NEWS
+            ctx.font = `bold ${size * 0.08}px Arial`;
+            ctx.fillText('NEWS', size / 2, size * 0.58);
+            
+            // Linea decorativa
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = size * 0.01;
+            ctx.beginPath();
+            ctx.moveTo(size * 0.31, size * 0.65);
+            ctx.lineTo(size * 0.69, size * 0.65);
+            ctx.stroke();
+            
+            // Sottotitolo
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.font = `${size * 0.05}px Arial`;
+            ctx.fillText('RACING', size / 2, size * 0.76);
+        }
+        
+        function downloadIcons() {
+            // Scarica icona 192x192
+            const canvas192 = document.getElementById('canvas192');
+            const link192 = document.createElement('a');
+            link192.download = 'icon-192x192.png';
+            link192.href = canvas192.toDataURL();
+            link192.click();
+            
+            // Scarica icona 512x512
+            const canvas512 = document.getElementById('canvas512');
+            const link512 = document.createElement('a');
+            link512.download = 'icon-512x512.png';
+            link512.href = canvas512.toDataURL();
+            link512.click();
+        }
+        
+        // Crea le icone al caricamento
+        window.onload = function() {
+            createIcon(document.getElementById('canvas192'), 192);
+            createIcon(document.getElementById('canvas512'), 512);
+        };
+    </script>
+</body>
+</html>

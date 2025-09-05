@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sport Racing News - Login</title>
+    <link rel="stylesheet" href="login-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ff6b35">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Sport Racing Chat">
+    <link rel="apple-touch-icon" href="sport-racing-logo.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="sport-racing-logo.png">
+</head>
+<body>
+
+    
+    <div class="login-container">
+        <div class="login-card">
+            <!-- Logo Container -->
+            <div class="logo-container">
+                <img src="sport-racing-logo.png" alt="Sport Racing News" class="logo-image">
+            </div>
+            
+            <!-- PWA Install Button -->
+            <div id="installSection" class="install-section hidden">
+                <button id="installAppBtn" class="install-app-btn">
+                    <i class="fas fa-mobile-alt"></i> Installa App
+                </button>
+                <p style="color: #bdc3c7; font-size: 12px; margin-top: 8px; text-align: center;">Clicca e conferma nel popup del browser</p>
+            </div>
+            
+            <!-- Welcome Text -->
+            <h2 class="welcome-text">Accedi alla chat globale</h2>
+            
+            <!-- Login Form -->
+            <form class="login-form" id="loginForm">
+                <div class="input-group">
+                    <input type="email" id="email" placeholder="Email" required>
+                </div>
+                
+                <div class="input-group">
+                    <input type="password" id="password" placeholder="Password" required>
+                </div>
+                
+                <button type="submit" class="login-button">Accedi</button>
+            </form>
+            
+            <!-- Register Link -->
+            <div class="register-link">
+                <button type="button" class="link-btn" onclick="window.location.href='register.html'">
+                    Non hai un account? Registrati qui
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="login-script-new.js"></script>
+</body>
+</html>

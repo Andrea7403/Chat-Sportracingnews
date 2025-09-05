@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrazione - Sport Racing News</title>
+    <link rel="stylesheet" href="login-styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="logo-container">
+                <img src="sport-racing-logo.png" alt="Sport Racing News" class="logo-image">
+            </div>
+            
+            <div class="welcome-text">
+                <h2>Registrati per partecipare</h2>
+            </div>
+            
+            <form id="registerForm" class="login-form">
+                <div class="input-group">
+                    <input type="email" id="email" name="email" placeholder="Email" required>
+                </div>
+                
+                <div class="input-group">
+                    <input type="text" id="nickname" name="nickname" placeholder="Nickname" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="input-group half">
+                        <input type="text" id="firstName" name="firstName" placeholder="Nome (facoltativo)">
+                    </div>
+                    <div class="input-group half">
+                        <input type="text" id="lastName" name="lastName" placeholder="Cognome (facoltativo)">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <input type="password" id="password" name="password" placeholder="Password (min 6 caratteri)" required minlength="6">
+                </div>
+                
+                <div id="emailVerificationSection" class="input-group verification-section" style="display: none;">
+                    <div class="verification-info">
+                        <i class="fas fa-envelope"></i>
+                        <p>Abbiamo inviato un codice di verifica alla tua email. Inseriscilo qui sotto:</p>
+                    </div>
+                    <input type="text" id="verificationCode" name="verificationCode" placeholder="Codice di verifica (6 cifre)" maxlength="6">
+                    <button type="button" class="resend-btn" id="resendCodeBtn">
+                        <i class="fas fa-redo"></i> Invia di nuovo il codice
+                    </button>
+                </div>
+                
+                <div id="adminSection" class="input-group admin-section" style="display: none;">
+                    <label class="admin-checkbox">
+                        <input type="checkbox" id="isAdmin" name="isAdmin">
+                        <span class="checkmark"></span>
+                        <span class="admin-text">Registrati come Amministratore</span>
+                    </label>
+                    <p class="admin-note">Questa opzione è disponibile solo per il primo utente che si registra.</p>
+                </div>
+                
+                <button type="submit" class="login-button" id="registerBtn">
+                    <span class="btn-text">Registrati</span>
+                    <div class="loading-spinner" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i>
+                    </div>
+                </button>
+                
+                <div class="register-link">
+                    <button type="button" class="link-btn" onclick="window.location.href='login.html'">
+                        Hai già un account? Accedi
+                    </button>
+                </div>
+            </form>
+            
+            <div id="message" class="message" style="display: none;"></div>
+        </div>
+    </div>
+    
+    <script src="register-script.js"></script>
+</body>
+</html>

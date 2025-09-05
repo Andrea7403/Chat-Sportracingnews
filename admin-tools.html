@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Tools - ChatApp</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #ecf0f1;
+            min-height: 100vh;
+        }
+        
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .admin-header {
+            background: linear-gradient(135deg, #e74c3c 0%, #f39c12 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .admin-header h1 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 28px;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn.danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+        
+        .btn.danger:hover {
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+        }
+        
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .admin-card {
+            background: rgba(52, 73, 94, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-left: 5px solid #e74c3c;
+        }
+        
+        .admin-card h2 {
+            color: #ecf0f1;
+            margin-bottom: 20px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .admin-user-item {
+            background: rgba(44, 62, 80, 0.8);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .admin-user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .admin-user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #e74c3c 0%, #f39c12 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .admin-user-details {
+            flex: 1;
+        }
+        
+        .admin-user-name {
+            color: #ecf0f1;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .admin-user-email {
+            color: #95a5a6;
+            font-size: 12px;
+        }
+        
+        .admin-user-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .admin-user-btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(231, 76, 60, 0.3);
+        }
+        
+        .admin-user-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(231, 76, 60, 0.4);
+        }
+        
+        .admin-user-btn.kick-btn {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            box-shadow: 0 2px 5px rgba(243, 156, 18, 0.3);
+        }
+        
+        .admin-user-btn.kick-btn:hover {
+            box-shadow: 0 4px 10px rgba(243, 156, 18, 0.4);
+        }
+        
+        .admin-user-btn.messages-btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            box-shadow: 0 2px 5px rgba(52, 152, 219, 0.3);
+        }
+        
+        .admin-user-btn.messages-btn:hover {
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.4);
+        }
+        
+        .admin-global-actions {
+            grid-column: 1 / -1;
+        }
+        
+        .admin-action-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(149, 165, 166, 0.3);
+            margin-bottom: 15px;
+        }
+        
+        .admin-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(149, 165, 166, 0.4);
+        }
+        
+        @media (max-width: 768px) {
+            .admin-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1><i class="fas fa-shield-alt"></i> Admin Tools</h1>
+            <div class="header-actions">
+                <a href="index.html" class="btn">
+                    <i class="fas fa-arrow-left"></i> Torna alla Chat
+                </a>
+                <button class="btn danger" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Esci
+                </button>
+            </div>
+        </div>
+        
+        <div class="admin-grid">
+            <div class="admin-card">
+                <h2><i class="fas fa-users"></i> Utenti Connessi</h2>
+                <div id="adminUsersList">
+                    <!-- Lista utenti con controlli admin -->
+                </div>
+            </div>
+            
+            <div class="admin-card">
+                <h2><i class="fas fa-chart-bar"></i> Statistiche</h2>
+                <div id="adminStats">
+                    <p>Utenti registrati: <span id="totalUsers">0</span></p>
+                    <p>Utenti online: <span id="onlineUsers">0</span></p>
+                    <p>Messaggi totali: <span id="totalMessages">0</span></p>
+                </div>
+            </div>
+            
+            <div class="admin-card admin-global-actions">
+                <h2><i class="fas fa-cogs"></i> Azioni Globali</h2>
+                <button class="admin-action-btn" onclick="clearAllMessages()">
+                    <i class="fas fa-trash-alt"></i> Cancella Tutti i Messaggi
+                </button>
+                <button class="admin-action-btn" onclick="exportData()">
+                    <i class="fas fa-download"></i> Esporta Dati
+                </button>
+                <button class="admin-action-btn" onclick="showSystemInfo()">
+                    <i class="fas fa-info-circle"></i> Informazioni Sistema
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal per messaggi utente -->
+    <div id="userMessagesModal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3 id="userMessagesTitle"><i class="fas fa-comments"></i> Messaggi Utente</h3>
+                <span class="close" onclick="closeUserMessages()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="userMessagesList">
+                    <!-- Messaggi dell'utente -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+    <script>
+        // Inizializza la pagina admin
+        document.addEventListener('DOMContentLoaded', function() {
+            // Verifica se l'utente è admin
+            const userEmail = localStorage.getItem('userEmail');
+            const registeredUsers = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
+            const currentUser = registeredUsers.find(user => user.email === userEmail);
+            
+            if (!currentUser || !currentUser.isAdmin) {
+                alert('Accesso negato. Solo gli amministratori possono accedere a questa pagina.');
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Aggiorna la lista utenti e le statistiche
+            updateUsersList();
+            updateStats();
+            
+            // Aggiorna ogni 5 secondi
+            setInterval(() => {
+                updateUsersList();
+                updateStats();
+            }, 5000);
+        });
+        
+        function updateStats() {
+            const registeredUsers = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
+            const onlineUsers = JSON.parse(localStorage.getItem('onlineUsers') || '[]');
+            const messages = JSON.parse(localStorage.getItem('globalMessages') || '[]');
+            
+            document.getElementById('totalUsers').textContent = registeredUsers.length;
+            document.getElementById('onlineUsers').textContent = onlineUsers.length;
+            document.getElementById('totalMessages').textContent = messages.length;
+        }
+        
+        function exportData() {
+            const data = {
+                registeredUsers: JSON.parse(localStorage.getItem('registeredUsers') || '[]'),
+                globalMessages: JSON.parse(localStorage.getItem('globalMessages') || '[]'),
+                bannedUsers: JSON.parse(localStorage.getItem('bannedUsers') || '[]'),
+                kickedUsers: JSON.parse(localStorage.getItem('kickedUsers') || '[]')
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'chatapp-data-' + new Date().toISOString().split('T')[0] + '.json';
+            link.click();
+            
+            URL.revokeObjectURL(url);
+        }
+        
+        function showSystemInfo() {
+            const info = {
+                userAgent: navigator.userAgent,
+                language: navigator.language,
+                platform: navigator.platform,
+                cookieEnabled: navigator.cookieEnabled,
+                onLine: navigator.onLine,
+                screenResolution: screen.width + 'x' + screen.height,
+                timestamp: new Date().toLocaleString()
+            };
+            
+            let infoText = 'Informazioni Sistema:\n\n';
+            for (const [key, value] of Object.entries(info)) {
+                infoText += `${key}: ${value}\n`;
+            }
+            
+            alert(infoText);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<svg width="500" height="200" viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- Outer red border with rounded corners -->
+  <rect x="5" y="5" width="490" height="190" rx="15" ry="15" fill="none" stroke="#FF0000" stroke-width="10"/>
+  
+  <!-- Black background -->
+  <rect x="15" y="15" width="470" height="170" rx="10" ry="10" fill="#000000"/>
+  
+  <!-- White inner parallelogram -->
+  <path d="M 40 40 L 440 40 L 460 160 L 60 160 Z" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+  
+  <!-- Dynamic curved lines with gradient -->
+  <defs>
+    <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#FF6600;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#FF3300;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFFFFF;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- First curved line -->
+  <path d="M 80 80 Q 200 60 320 80 Q 380 90 420 85" fill="none" stroke="url(#lineGradient)" stroke-width="8" stroke-linecap="round"/>
+  
+  <!-- Second curved line -->
+  <path d="M 90 100 Q 180 85 280 95 Q 350 105 400 100" fill="none" stroke="url(#lineGradient)" stroke-width="6" stroke-linecap="round"/>
+  
+  <!-- Third curved line -->
+  <path d="M 100 120 Q 200 110 300 115 Q 360 120 390 118" fill="none" stroke="url(#lineGradient)" stroke-width="4" stroke-linecap="round"/>
+  
+  <!-- Main text: SPORT RACING -->
+  <text x="120" y="110" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#FF6600">SPORT RACING</text>
+  
+  <!-- Main text: NEWS -->
+  <text x="380" y="110" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#FFFFFF">NEWS</text>
+  
+  <!-- Separator line -->
+  <line x1="120" y1="120" x2="450" y2="120" stroke="#FFFFFF" stroke-width="1"/>
+  
+  <!-- Subtitle: ENGINES AND PASSION -->
+  <text x="200" y="140" font-family="Arial, sans-serif" font-size="12" font-weight="normal" fill="#CCCCCC" letter-spacing="2px">ENGINES AND PASSION</text>
+</svg>

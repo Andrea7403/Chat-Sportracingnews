@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug LocalStorage</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .section h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        pre {
+            background: #f8f8f8;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .clear-btn {
+            background: #dc3545;
+        }
+        .clear-btn:hover {
+            background: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Debug LocalStorage - Chat Application</h1>
+        
+        <div class="section">
+            <h3>Utenti Registrati</h3>
+            <pre id="registeredUsers"></pre>
+        </div>
+        
+        <div class="section">
+            <h3>Utente Corrente</h3>
+            <pre id="currentUser"></pre>
+        </div>
+        
+        <div class="section">
+            <h3>Utenti Bannati</h3>
+            <pre id="bannedUsers"></pre>
+        </div>
+        
+        <div class="section">
+            <h3>Utenti Espulsi</h3>
+            <pre id="kickedUsers"></pre>
+        </div>
+        
+        <div class="section">
+            <h3>Messaggi</h3>
+            <pre id="messages"></pre>
+        </div>
+        
+        <div class="section">
+            <h3>Tutto il LocalStorage</h3>
+            <pre id="allStorage"></pre>
+        </div>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <button class="btn" onclick="refreshData()">Aggiorna Dati</button>
+            <button class="btn clear-btn" onclick="clearAllData()">Cancella Tutto</button>
+            <button class="btn" onclick="window.location.href='index.html'">Torna alla Chat</button>
+        </div>
+    </div>
+    
+    <script>
+        function refreshData() {
+            // Registered Users
+            const registeredUsers = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
+            document.getElementById('registeredUsers').textContent = JSON.stringify(registeredUsers, null, 2);
+            
+            // Current User
+            const currentUser = {
+                loggedIn: localStorage.getItem('userLoggedIn'),
+                email: localStorage.getItem('userEmail'),
+                name: localStorage.getItem('userName'),
+                firstName: localStorage.getItem('userFirstName'),
+                lastName: localStorage.getItem('userLastName'),
+                isAdmin: localStorage.getItem('userIsAdmin')
+            };
+            document.getElementById('currentUser').textContent = JSON.stringify(currentUser, null, 2);
+            
+            // Banned Users
+            const bannedUsers = JSON.parse(localStorage.getItem('bannedUsers') || '[]');
+            document.getElementById('bannedUsers').textContent = JSON.stringify(bannedUsers, null, 2);
+            
+            // Kicked Users
+            const kickedUsers = JSON.parse(localStorage.getItem('kickedUsers') || '[]');
+            document.getElementById('kickedUsers').textContent = JSON.stringify(kickedUsers, null, 2);
+            
+            // Messages
+            const messages = JSON.parse(localStorage.getItem('globalMessages') || '[]');
+            document.getElementById('messages').textContent = JSON.stringify(messages, null, 2);
+            
+            // All localStorage
+            const allStorage = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                allStorage[key] = localStorage.getItem(key);
+            }
+            document.getElementById('allStorage').textContent = JSON.stringify(allStorage, null, 2);
+        }
+        
+        function clearAllData() {
+            if (confirm('Sei sicuro di voler cancellare tutti i dati? Questa azione non può essere annullata.')) {
+                localStorage.clear();
+                alert('Tutti i dati sono stati cancellati.');
+                refreshData();
+            }
+        }
+        
+        // Load data on page load
+        refreshData();
+    </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Users</title>
+</head>
+<body>
+    <h1>Debug Utenti Registrati</h1>
+    <div id="users"></div>
+    <br>
+    <button onclick="addTestUser()">Aggiungi utente paparazzotto03@gmail.com</button>
+    <button onclick="clearUsers()">Cancella tutti gli utenti</button>
+    <button onclick="showUsers()">Mostra utenti</button>
+    
+    <script>
+        function showUsers() {
+            const users = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
+            document.getElementById('users').innerHTML = '<pre>' + JSON.stringify(users, null, 2) + '</pre>';
+        }
+        
+        function addTestUser() {
+            const users = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
+            
+            // Check if user already exists
+            const existingUser = users.find(u => u.email === 'paparazzotto03@gmail.com');
+            if (existingUser) {
+                alert('Utente già esistente!');
+                return;
+            }
+            
+            const newUser = {
+                id: Date.now().toString(),
+                email: 'paparazzotto03@gmail.com',
+                nickname: 'paparazzotto03',
+                firstName: 'Test',
+                lastName: 'User',
+                password: 'password123',
+                isAdmin: true,
+                registeredAt: new Date().toISOString()
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('registeredUsers', JSON.stringify(users));
+            alert('Utente aggiunto!');
+            showUsers();
+        }
+        
+        function clearUsers() {
+            localStorage.removeItem('registeredUsers');
+            alert('Utenti cancellati!');
+            showUsers();
+        }
+        
+        // Show users on load
+        showUsers();
+    </script>
+</body>
+</html>
