@@ -8,10 +8,18 @@ document.addEventListener('DOMContentLoaded', async function() {
     await waitForSupabaseChat();
     
     // Check if user is already logged in
-    const { data: { session } } = await window.supabaseChat.supabase.auth.getSession();
-    if (session) {
-        window.location.href = 'index.html';
-        return;
+    if (window.supabaseChat?.isInitialized) {
+        const { data: { session } } = await window.supabaseChat.supabase.auth.getSession();
+        if (session) {
+            window.location.href = 'index.html';
+            return;
+        }
+    } else {
+        // Controlla localStorage per utenti offline
+        if (localStorage.getItem('userLoggedIn') === 'true') {
+            window.location.href = 'index.html';
+            return;
+        }
     }
     
     // Handle form submission
@@ -36,37 +44,51 @@ document.addEventListener('DOMContentLoaded', async function() {
         showLoading();
         
         try {
-            // Tenta il login con Supabase
-            const result = await window.supabaseChat.signIn(email, password);
-            
-            if (result.success) {
-                // Ottieni il profilo utente
-                const profile = await window.supabaseChat.getCurrentProfile();
+            if (window.supabaseChat?.isInitialized) {
+                // Tenta il login con Supabase
+                const result = await window.supabaseChat.signIn(email, password);
                 
-                if (profile) {
-                    // Mantieni compatibilità con localStorage per il codice esistente
-                    localStorage.setItem('userLoggedIn', 'true');
-                    localStorage.setItem('userEmail', profile.email);
-                    localStorage.setItem('userName', profile.nickname || profile.email.split('@')[0]);
-                    localStorage.setItem('userFirstName', profile.first_name || '');
-                    localStorage.setItem('userLastName', profile.last_name || '');
-                    localStorage.setItem('userIsAdmin', profile.is_admin.toString());
+                if (result.success) {
+                    // Ottieni il profilo utente
+                    const profile = await window.supabaseChat.getCurrentProfile();
                     
-                    // Aggiorna presenza online
-                    await window.supabaseChat.updateUserPresence('online');
-                    
-                    // Show success and redirect
+                    if (profile) {
+                        // Mantieni compatibilità con localStorage per il codice esistente
+                        localStorage.setItem('userLoggedIn', 'true');
+                        localStorage.setItem('userEmail', profile.email);
+                        localStorage.setItem('userName', profile.nickname || profile.email.split('@')[0]);
+                        localStorage.setItem('userFirstName', profile.first_name || '');
+                        localStorage.setItem('userLastName', profile.last_name || '');
+                        localStorage.setItem('userIsAdmin', profile.is_admin.toString());
+                        
+                        // Aggiorna presenza online
+                        await window.supabaseChat.updateUserPresence('online');
+                        
+                        // Show success and redirect
+                        showSuccess();
+                        
+                        setTimeout(() => {
+                            window.location.href = 'index.html';
+                        }, 1000);
+                    } else {
+                        throw new Error('Impossibile recuperare il profilo utente');
+                    }
+                } else {
+                    hideLoading();
+                    showError(result.error || 'Email o password non corretti');
+                }
+            } else {
+                // Fallback a localStorage
+                const loginResult = await loginWithLocalStorage(email, password);
+                if (loginResult.success) {
                     showSuccess();
-                    
                     setTimeout(() => {
                         window.location.href = 'index.html';
                     }, 1000);
                 } else {
-                    throw new Error('Impossibile recuperare il profilo utente');
+                    hideLoading();
+                    showError(loginResult.error);
                 }
-            } else {
-                hideLoading();
-                showError(result.error || 'Email o password non corretti');
             }
         } catch (error) {
             hideLoading();
@@ -75,17 +97,42 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     });
     
-    // Aspetta che SupabaseChat sia disponibile
+    // Aspetta che SupabaseChat sia disponibile (con fallback)
     async function waitForSupabaseChat() {
         let attempts = 0;
-        while (!window.supabaseChat?.isInitialized && attempts < 20) {
+        while (!window.supabaseChat?.isInitialized && attempts < 10) {
             await new Promise(resolve => setTimeout(resolve, 500));
             attempts++;
         }
         
         if (!window.supabaseChat?.isInitialized) {
-            showError('Errore di connessione. Ricarica la pagina.');
-            throw new Error('SupabaseChat non inizializzato');
+            console.warn('SupabaseChat non inizializzato, usando modalità localStorage');
+            showInfo('Modalità offline: accesso con dati locali');
+        }
+    }
+    
+    // Login con localStorage
+    async function loginWithLocalStorage(email, password) {
+        try {
+            const existingUsers = JSON.parse(localStorage.getItem('chatUsers') || '[]');
+            const user = existingUsers.find(u => u.email === email && u.password === password);
+            
+            if (!user) {
+                return { success: false, error: 'Email o password non corretti' };
+            }
+            
+            // Imposta i dati dell'utente in localStorage
+            localStorage.setItem('userLoggedIn', 'true');
+            localStorage.setItem('userEmail', user.email);
+            localStorage.setItem('userName', user.nickname);
+            localStorage.setItem('userFirstName', user.firstName || '');
+            localStorage.setItem('userLastName', user.lastName || '');
+            localStorage.setItem('userIsAdmin', user.isAdmin.toString());
+            
+            return { success: true };
+        } catch (error) {
+            console.error('Errore login localStorage:', error);
+            return { success: false, error: 'Errore durante il login locale' };
         }
     }
      
@@ -119,29 +166,58 @@ document.addEventListener('DOMContentLoaded', async function() {
     
     // Show error message
     function showError(message) {
-        // Remove existing error messages
-        const existingError = document.querySelector('.error-message');
-        if (existingError) {
-            existingError.remove();
+        showMessage(message, 'error');
+    }
+    
+    // Show info message
+    function showInfo(message) {
+        showMessage(message, 'info');
+    }
+    
+    // Generic message function
+    function showMessage(message, type) {
+        // Remove existing messages
+        const existingMessage = document.querySelector('.message');
+        if (existingMessage) {
+            existingMessage.remove();
         }
         
-        // Create error message element
-        const errorDiv = document.createElement('div');
-        errorDiv.className = 'error-message';
-        errorDiv.textContent = message;
-        errorDiv.style.cssText = `
-            color: #e74c3c;
-            background: rgba(231, 76, 60, 0.1);
-            border: 1px solid rgba(231, 76, 60, 0.3);
+        // Create message element
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message';
+        messageDiv.textContent = message;
+        
+        let color, background, border;
+        switch(type) {
+            case 'error':
+                color = '#e74c3c';
+                background = 'rgba(231, 76, 60, 0.1)';
+                border = '1px solid rgba(231, 76, 60, 0.3)';
+                break;
+            case 'info':
+                color = '#3498db';
+                background = 'rgba(52, 152, 219, 0.1)';
+                border = '1px solid rgba(52, 152, 219, 0.3)';
+                break;
+            default:
+                color = '#2c3e50';
+                background = 'rgba(44, 62, 80, 0.1)';
+                border = '1px solid rgba(44, 62, 80, 0.3)';
+        }
+        
+        messageDiv.style.cssText = `
+            color: ${color};
+            background: ${background};
+            border: ${border};
             border-radius: 15px;
             padding: 10px 15px;
             margin-top: 15px;
             font-size: 14px;
             text-align: center;
-            animation: shake 0.5s ease-in-out;
+            animation: ${type === 'error' ? 'shake 0.5s ease-in-out' : 'fadeIn 0.3s ease-in-out'};
         `;
         
-        // Add shake animation
+        // Add animations
         const style = document.createElement('style');
         style.textContent = `
             @keyframes shake {
@@ -149,16 +225,20 @@ document.addEventListener('DOMContentLoaded', async function() {
                 25% { transform: translateX(-5px); }
                 75% { transform: translateX(5px); }
             }
+            @keyframes fadeIn {
+                0% { opacity: 0; transform: translateY(-10px); }
+                100% { opacity: 1; transform: translateY(0); }
+            }
         `;
         document.head.appendChild(style);
         
-        // Insert error message
-        loginForm.appendChild(errorDiv);
+        // Insert message
+        loginForm.appendChild(messageDiv);
         
-        // Remove error message after 5 seconds
+        // Remove message after 5 seconds
         setTimeout(() => {
-            if (errorDiv.parentNode) {
-                errorDiv.remove();
+            if (messageDiv.parentNode) {
+                messageDiv.remove();
             }
         }, 5000);
     }

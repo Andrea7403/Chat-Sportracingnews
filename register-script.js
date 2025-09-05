@@ -19,6 +19,13 @@ document.addEventListener('DOMContentLoaded', async function() {
     
     async function checkFirstUser() {
         try {
+            // Se Supabase non è configurato, mostra sempre l'opzione admin
+            if (!window.supabaseChat?.isInitialized) {
+                adminSection.style.display = 'block';
+                showMessage('Modalità localStorage: puoi registrarti come amministratore', 'info');
+                return;
+            }
+            
             // Controlla se ci sono già utenti registrati nel database
             const { data, error } = await window.supabaseChat.supabase
                 .from('profiles')
@@ -27,6 +34,9 @@ document.addEventListener('DOMContentLoaded', async function() {
             
             if (error) {
                 console.error('Errore controllo primo utente:', error);
+                // In caso di errore, mostra comunque l'opzione admin
+                adminSection.style.display = 'block';
+                showMessage('Impossibile verificare utenti esistenti. Puoi registrarti come amministratore.', 'warning');
                 return;
             }
             
@@ -37,6 +47,9 @@ document.addEventListener('DOMContentLoaded', async function() {
             }
         } catch (error) {
             console.error('Errore controllo primo utente:', error);
+            // In caso di errore, mostra comunque l'opzione admin
+            adminSection.style.display = 'block';
+            showMessage('Errore di connessione. Puoi registrarti come amministratore.', 'warning');
         }
     }
     
@@ -66,23 +79,28 @@ document.addEventListener('DOMContentLoaded', async function() {
         showLoading(true);
         
         try {
-            // Registra l'utente con Supabase Auth
-            const result = await window.supabaseChat.signUp(email, password, nickname, firstName, lastName);
-            
-            if (result.success) {
-                // Se è il primo utente, imposta come admin
-                if (adminSection.style.display === 'block' || isAdmin) {
-                    await setUserAsAdmin(result.user.id);
+            // Se Supabase è configurato, usa Supabase Auth
+            if (window.supabaseChat?.isInitialized) {
+                const result = await window.supabaseChat.signUp(email, password, nickname, firstName, lastName);
+                
+                if (result.success) {
+                    // Se è il primo utente, imposta come admin
+                    if (adminSection.style.display === 'block' || isAdmin) {
+                        await setUserAsAdmin(result.user.id);
+                    }
+                    
+                    showMessage('Registrazione completata! Controlla la tua email per confermare l\'account.', 'success');
+                    
+                    // Reindirizza al login dopo 3 secondi
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 3000);
+                } else {
+                    showMessage(result.error || 'Errore durante la registrazione', 'error');
                 }
-                
-                showMessage('Registrazione completata! Controlla la tua email per confermare l\'account.', 'success');
-                
-                // Reindirizza al login dopo 3 secondi
-                setTimeout(() => {
-                    window.location.href = 'login.html';
-                }, 3000);
             } else {
-                showMessage(result.error || 'Errore durante la registrazione', 'error');
+                // Fallback a localStorage se Supabase non è disponibile
+                await registerWithLocalStorage(email, nickname, firstName, lastName, password, isAdmin);
             }
         } catch (error) {
             console.error('Errore registrazione:', error);
@@ -128,17 +146,17 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     }
     
-    // Aspetta che SupabaseChat sia disponibile
+    // Aspetta che SupabaseChat sia disponibile (con fallback)
     async function waitForSupabaseChat() {
         let attempts = 0;
-        while (!window.supabaseChat?.isInitialized && attempts < 20) {
+        while (!window.supabaseChat?.isInitialized && attempts < 10) {
             await new Promise(resolve => setTimeout(resolve, 500));
             attempts++;
         }
         
         if (!window.supabaseChat?.isInitialized) {
-            showMessage('Errore di connessione. Ricarica la pagina.', 'error');
-            throw new Error('SupabaseChat non inizializzato');
+            console.warn('SupabaseChat non inizializzato, usando modalità localStorage');
+            showMessage('Modalità offline: i dati saranno salvati localmente', 'warning');
         }
     }
     
@@ -309,6 +327,47 @@ document.addEventListener('DOMContentLoaded', async function() {
             strengthIndicator.textContent += ` (aggiungi: ${feedback.join(', ')})`;
         }
     });
+    
+    // Funzione di fallback per localStorage
+    async function registerWithLocalStorage(email, nickname, firstName, lastName, password, isAdmin) {
+        try {
+            // Controlla se l'utente esiste già
+            const existingUsers = JSON.parse(localStorage.getItem('chatUsers') || '[]');
+            const userExists = existingUsers.some(user => 
+                user.email === email || user.nickname === nickname
+            );
+            
+            if (userExists) {
+                showMessage('Utente già esistente con questa email o nickname', 'error');
+                return;
+            }
+            
+            // Crea nuovo utente
+            const newUser = {
+                id: Date.now().toString(),
+                email,
+                nickname,
+                firstName,
+                lastName,
+                password, // In produzione, questo dovrebbe essere hashato
+                isAdmin: isAdmin || existingUsers.length === 0, // Primo utente è sempre admin
+                createdAt: new Date().toISOString()
+            };
+            
+            existingUsers.push(newUser);
+            localStorage.setItem('chatUsers', JSON.stringify(existingUsers));
+            
+            showMessage('Registrazione completata con localStorage!', 'success');
+            
+            // Reindirizza al login dopo 2 secondi
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 2000);
+        } catch (error) {
+            console.error('Errore registrazione localStorage:', error);
+            showMessage('Errore durante la registrazione locale', 'error');
+        }
+    }
     
     // Auto-focus first input
     setTimeout(() => {
